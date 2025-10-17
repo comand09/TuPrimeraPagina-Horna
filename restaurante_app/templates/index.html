@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% block title %}Inicio | Restaurante{% endblock %}
+
+{% block content %}
+<style>
+  body {
+    background-color: #f9fafb;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  /* --- Hero Section --- */
+  .hero {
+    background: linear-gradient(135deg, rgba(0,0,0,0.6), rgba(0,0,0,0.4)),
+                url('https://images.unsplash.com/photo-1551218808-94e220e084d2') center/cover no-repeat;
+    border-radius: 16px;
+    color: #fff;
+    padding: 4rem 2rem;
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .hero h1 {
+    font-weight: 700;
+    font-size: 2.5rem;
+  }
+
+  .hero p {
+    font-size: 1.1rem;
+    color: #e2e8f0;
+  }
+
+  /* --- Búsqueda --- */
+  .search-bar input {
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    padding: 10px;
+  }
+
+  .search-bar input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  }
+
+  .search-bar button {
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 8px 18px;
+  }
+
+  /* --- Cards --- */
+  .card {
+    border: none;
+    border-radius: 14px;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
+  }
+
+  .card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+  }
+
+  .card-body {
+    padding: 1.5rem;
+  }
+
+  .card-title {
+    font-weight: 600;
+    color: #1e293b;
+  }
+
+  .card-subtitle {
+    color: #64748b;
+    font-size: 0.9rem;
+  }
+
+  .card-footer {
+    background-color: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    font-size: 0.95rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.9rem 1.2rem;
+  }
+
+  .price {
+    font-weight: 700;
+    color: #2563eb;
+  }
+
+  .badge {
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.85rem;
+  }
+
+  .badge.bg-success { background-color: #16a34a !important; }
+  .badge.bg-secondary { background-color: #94a3b8 !important; }
+
+  /* --- Estado vacío --- */
+  .empty-box {
+    background-color: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    padding: 2.5rem;
+    text-align: center;
+    color: #64748b;
+    font-size: 1.1rem;
+    margin-top: 2rem;
+  }
+</style>
+
+<!-- Hero principal -->
+<section class="hero">
+  <h1>Bienvenido a <span style="color:#facc15;">Nuestro Restaurante</span></h1>
+  <p>Descubre los mejores sabores, ingredientes frescos y el toque especial que nos distingue.</p>
+  <a href="#menu" class="btn btn-warning mt-3 px-4 py-2 fw-semibold">Ver Menú</a>
+</section>
+
+<!-- Buscador y título -->
+<div class="container mb-4" id="menu">
+  <div class="d-flex justify-content-between align-items-center flex-wrap">
+    <div>
+      <h2 class="fw-bold">Menú destacado</h2>
+      <p class="text-muted mb-0">Algunos platos recientemente añadidos.</p>
+    </div>
+    <form class="d-flex search-bar mt-3 mt-md-0" action="{% url 'buscar_platos' %}" method="get">
+      {{ form_busqueda.q }}
+      <button class="btn btn-primary ms-2" type="submit">Buscar</button>
+    </form>
+  </div>
+</div>
+
+<!-- Cards de platos -->
+<div class="container">
+  <div class="row row-cols-1 row-cols-md-3 g-4">
+    {% for p in platos %}
+    <div class="col">
+      <div class="card h-100">
+        <img src="https://images.unsplash.com/photo-1600891964599-f61ba0e24092" class="card-img-top" alt="{{ p.nombre }}">
+        <div class="card-body">
+          <h5 class="card-title">{{ p.nombre }}</h5>
+          <h6 class="card-subtitle mb-2">{{ p.categoria.nombre }}</h6>
+          <p class="card-text">{{ p.descripcion|default:'Sin descripción'|truncatechars:100 }}</p>
+        </div>
+        <div class="card-footer">
+          <span class="price">S/ {{ p.precio }}</span>
+          {% if p.disponible %}
+            <span class="badge bg-success">Disponible</span>
+          {% else %}
+            <span class="badge bg-secondary">No disp.</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="empty-box">
+      No hay platos aún. ¡Crea uno!
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
